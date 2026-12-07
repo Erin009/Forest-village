@@ -58,7 +58,8 @@ input[type=color]{padding:0;height:32px}input[type=range]{padding:0}
     <p class="hint">在編輯模式下，直接拖曳小屋就能移動位置。</p>
   </div>
   <h3>保存</h3>
-  <p class="hint">修改會自動存在這個瀏覽器。想備份或搬家，請匯出設定檔。</p>
+  <p class="hint">修改只會暫存在這個瀏覽器。要讓網址永久記住、讓別人也看到，請下載成品 HTML，再上傳到 GitHub 覆蓋 index.html。</p>
+  <div class="row"><button class="b" id="bake">⬇️ 下載成品 HTML（上線用）</button></div>
   <div class="row"><button class="b" id="exp">⬇️ 匯出</button><button class="b" id="imp">⬆️ 匯入</button></div>
   <div class="row"><button class="b danger" id="rst">↩️ 還原預設</button></div>
   <input type="file" id="file" accept=".json" style="display:none">
@@ -74,7 +75,7 @@ const DEF={title:'森林村莊導航站',sub:'點擊小屋，前往對應的網�
 {id:'d',name:'聯絡我',desc:'留言與社群連結',url:'',type:'cabin',color:'#e0a030',x:10,z:7,s:1}]};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
-if(!S||!Array.isArray(S.houses))S=JSON.parse(JSON.stringify(DEF));
+if(!S||!Array.isArray(S.houses)||S.v!==DEF.v)S=JSON.parse(JSON.stringify(DEF));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 let sel=null,editMode=new URLSearchParams(location.search).has('edit')?false:false;
@@ -208,7 +209,7 @@ if(drag){const p=new THREE.Vector3();if(ray.ray.intersectPlane(plane,p)){const h
 const id=pick();hov=id;cv.style.cursor=id?(editMode?'grab':'pointer'):'';
 if(id&&!down){const h=S.houses.find(x=>x.id===id);tip.innerHTML='<b></b><span></span>';tip.firstChild.textContent=h.name;tip.lastChild.textContent=editMode?'拖曳可移動，點一下編輯':(h.desc||h.url||'');tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-250)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.display='none'});
 addEventListener('pointerup',e=>{ctl.enabled=true;if(drag){drag=false;save();pathBuild();trees2()}
-if(down&&!moved&&!editMode&&hov){const h=S.houses.find(x=>x.id===hov);let u=(h.url||'').trim();if(u&&u!=='#'){if(!/^https?:\/\//i.test(u))u='https://'+u;window.open(u,'_blank','noopener')}}
+if(down&&!moved&&!editMode&&hov){const h=S.houses.find(x=>x.id===hov);let u=(h.url||'').trim();if(u&&u!=='#'){if(!/^https?:\/\//i.test(u)&&!/^(\.{0,2}\/|[\w\-.%]+\.html?([?#]|$))/i.test(u))u='https://'+u;window.open(u,'_blank','noopener')}}
 down=null});
 
 // ---- editor UI
@@ -228,9 +229,13 @@ $('reset').onclick=resetCam;
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTime(b.dataset.t));
 $('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='forest-village.json';a.click()};
 $('imp').onclick=()=>$('file').click();
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d&&Array.isArray(d.houses)){S=d;save();init()}}).catch(()=>alert('檔案格式不正確'))};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d&&Array.isArray(d.houses)){d.v=DEF.v;S=d;save();init()}}).catch(()=>alert('檔案格式不正確'))};
 $('rst').onclick=()=>{if(confirm('確定要還原成預設嗎？')){S=JSON.parse(JSON.stringify(DEF));save();init()}};
 function init(){$('ttl').textContent=S.title;$('sub').textContent=S.sub;document.title=S.title;$('inT').value=S.title;$('inS').value=S.sub;sel=null;rebuild();setTime(S.time||'day');select(S.houses[0]?S.houses[0].id:null)}
+$('bake').onclick=async()=>{let src='';try{src=await(await fetch(location.href.split('#')[0])).text()}catch(e){}
+if(!/const DEF=/.test(src))src='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const d=JSON.parse(JSON.stringify(S));d.v=Date.now();const out=src.replace(/const DEF=\{[\s\S]*?\}\]\};/,()=>'const DEF='+JSON.stringify(d)+';');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));a.download='index.html';a.click()};
 function fit(){const w=innerWidth,h=innerHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',fit);fit();init();
 (function loop(t){requestAnimationFrame(loop);ctl.update();hg.children.forEach(g=>{if(g.userData.bl)g.userData.bl.rotation.z-=.012});anim(t);envAnim(t);
