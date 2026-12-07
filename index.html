@@ -68,11 +68,7 @@ input[type=color]{padding:0;height:32px}input[type=range]{padding:0}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
 const KEY='forest-village-v1';
-const DEF={title:'森林村莊導航站',sub:'點擊小屋，前往對應的網站',time:'day',houses:[
-{id:'a',name:'我的部落格',desc:'日常記錄與想法',url:'',type:'cabin',color:'#d9534f',x:-9,z:-3,s:1.1},
-{id:'b',name:'作品集',desc:'設計與專案成果',url:'',type:'tree',color:'#3f7fbf',x:8,z:-6,s:1},
-{id:'c',name:'相簿',desc:'旅行與生活照片',url:'',type:'mush',color:'#e0457b',x:-3,z:9,s:1.1},
-{id:'d',name:'聯絡我',desc:'留言與社群連結',url:'',type:'cabin',color:'#e0a030',x:10,z:7,s:1}]};
+const DEF={"title":"森林村莊導航站","sub":"點擊小屋，前往對應的網站","time":"day","houses":[{"id":"a","name":"撲滿記帳","desc":"可記錄每日的花費及收入","url":"https://erin009.github.io/Forest-village/Piggyrecord.html","type":"cabin","color":"#d9534f","x":-9,"z":-3,"s":1.3},{"id":"b","name":"果果雨","desc":"滑鼠、手指拖曳或左右方向鍵移動籃子。接水果得分，避開 🐝 蜜蜂！","url":"https://erin009.github.io/Forest-village/game-fruit.html","type":"pumpkin","color":"#8040bf","x":8,"z":-6,"s":1.4},{"id":"c","name":"森林翻翻樂","desc":"翻開兩張相同的動物就配對成功，用最少步數全部完成！","url":"https://erin009.github.io/Forest-village/game-memory.html","type":"tent","color":"#e0457b","x":-3,"z":9,"s":1.3},{"id":"d","name":"打兔兔","desc":"快點擊探頭的 🐰 得 1 分，千萬別打到 🐝（扣 3 分）","url":"https://erin009.github.io/Forest-village/game-bunny.html","type":"cabin","color":"#e0a030","x":10,"z":7,"s":1.15}],"v":1796625691134};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
 if(!S||!Array.isArray(S.houses)||S.v!==DEF.v)S=JSON.parse(JSON.stringify(DEF));
