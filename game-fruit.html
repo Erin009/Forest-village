@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>🧺 接水果</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#bfe8ff,#d7f5c0);font-family:system-ui,"Noto Sans TC","PingFang TC",sans-serif;color:#2b3a2b}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(#16233a,#1d3324);color:#eef5e6}}
+header{width:100%;max-width:420px;box-sizing:border-box;padding:12px 16px 4px;display:flex;justify-content:space-between;align-items:center}
+a{color:inherit}h1{font-size:20px;margin:0}
+#bar{font-size:18px;display:flex;gap:16px;margin:4px 0}
+canvas{width:min(92vw,420px);touch-action:none;border-radius:18px;box-shadow:0 6px 20px rgba(0,0,0,.25);background:#9fd8ff}
+button{font:inherit;font-size:18px;padding:10px 24px;border:0;border-radius:99px;background:#3f8f4f;color:#fff;cursor:pointer;margin:10px}
+p{margin:2px;font-size:13px;opacity:.75}
+</style></head><body>
+<header><h1>🧺 接水果</h1><a href="index.html">← 回村莊</a></header>
+<div id="bar"><span>🍎 <b id="s">0</b></span><span id="l">❤️❤️❤️</span><span>🏆 <b id="b">0</b></span></div>
+<canvas id="c" width="360" height="480"></canvas>
+<button id="go">開始遊戲</button>
+<p>滑鼠、手指拖曳或左右方向鍵移動籃子。接水果得分，避開 🐝 蜜蜂！</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),W=360,H=480,K='forest-fruit-best',$=id=>document.getElementById(id);
+let bx=180,fr=[],sc=0,lv=3,run=false,t=0,best=0;
+try{best=+localStorage.getItem(K)||0}catch(e){}$('b').textContent=best;
+const GOOD=['🍎','🍊','🍐','🍒','🍇'];
+function move(cx){const r=c.getBoundingClientRect();bx=Math.max(30,Math.min(W-30,(cx-r.left)/r.width*W))}
+c.addEventListener('pointermove',e=>move(e.clientX));c.addEventListener('pointerdown',e=>move(e.clientX));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')bx=Math.max(30,bx-24);if(e.key==='ArrowRight')bx=Math.min(W-30,bx+24)});
+function hud(){$('s').textContent=sc;$('l').textContent='❤️'.repeat(Math.max(lv,0))+'🖤'.repeat(3-Math.max(lv,0))}
+function start(){fr=[];sc=0;lv=3;t=0;run=true;$('go').style.display='none';hud()}
+$('go').onclick=start;
+function over(){run=false;if(sc>best){best=sc;try{localStorage.setItem(K,best)}catch(e){}$('b').textContent=best}$('go').textContent='再玩一次';$('go').style.display='inline-block'}
+function draw(){x.clearRect(0,0,W,H);x.fillStyle='#8fd16a';x.fillRect(0,H-40,W,40);x.textAlign='center';x.textBaseline='middle';
+x.font='40px serif';fr.forEach(f=>x.fillText(f.e,f.x,f.y));x.font='56px serif';x.fillText('🧺',bx,H-52);
+if(!run){x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,W,H-40);x.fillStyle='#fff';x.font='bold 24px sans-serif';x.fillText(t?'遊戲結束！得分 '+sc:'準備好了嗎？',W/2,H/2)}}
+function tick(){if(run){t++;if(t%Math.max(16,46-Math.floor(sc/2))===0){const bad=Math.random()<.2;fr.push({x:30+Math.random()*(W-60),y:-20,e:bad?'🐝':GOOD[Math.floor(Math.random()*5)],bad,v:2+Math.min(sc*.05,4)+Math.random()})}
+fr.forEach(f=>f.y+=f.v);
+fr=fr.filter(f=>{if(f.y>H-90&&f.y<H-30&&Math.abs(f.x-bx)<42){if(f.bad){lv--;if(lv<=0){hud();over()}}else sc++;hud();return false}return f.y<H+30})}
+draw();requestAnimationFrame(tick)}
+tick();
+</script></body></html>

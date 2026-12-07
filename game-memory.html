@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>🦊 森林翻翻樂</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#d7f5c0,#fdf0c8);font-family:system-ui,"Noto Sans TC","PingFang TC",sans-serif;color:#2b3a2b}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(#1d3324,#2b2a1c);color:#eef5e6}}
+header{width:100%;max-width:420px;box-sizing:border-box;padding:12px 16px 4px;display:flex;justify-content:space-between;align-items:center}
+a{color:inherit}h1{font-size:20px;margin:0}
+#bar{font-size:17px;display:flex;gap:16px;margin:6px 0}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(92vw,400px)}
+.card{aspect-ratio:1;border:0;border-radius:16px;font-size:min(11vw,44px);background:#6fbf73;color:#fff;cursor:pointer;box-shadow:0 4px 0 #4a9a52;transition:transform .25s}
+.card.up{background:#fffaf0;box-shadow:0 4px 0 #e0d6b8;transform:rotateY(0)}
+.card.ok{background:#d9f5c9;box-shadow:none;opacity:.75}
+button.go{font:inherit;font-size:17px;padding:10px 24px;border:0;border-radius:99px;background:#3f8f4f;color:#fff;cursor:pointer;margin:14px}
+#msg{min-height:26px;font-weight:bold;margin-top:8px}
+p{margin:2px;font-size:13px;opacity:.75}
+</style></head><body>
+<header><h1>🦊 森林翻翻樂</h1><a href="index.html">← 回村莊</a></header>
+<div id="bar"><span>步數 <b id="m">0</b></span><span>配對 <b id="p">0</b>/8</span><span>🏆 最佳 <b id="b">-</b></span></div>
+<div id="grid"></div><div id="msg"></div>
+<button class="go" id="go">重新洗牌</button>
+<p>翻開兩張相同的動物就配對成功，用最少步數全部完成！</p>
+<script>
+const $=id=>document.getElementById(id),K='forest-memory-best',E=['🐰','🦊','🐻','🦉','🐿️','🦌','🐸','🐢'];
+let first=null,lock=false,moves=0,pairs=0,best=0;
+try{best=+localStorage.getItem(K)||0}catch(e){}if(best)$('b').textContent=best;
+function newGame(){const d=[...E,...E].sort(()=>Math.random()-.5),g=$('grid');g.innerHTML='';first=null;lock=false;moves=0;pairs=0;$('m').textContent=0;$('p').textContent=0;$('msg').textContent='';
+d.forEach(e=>{const b=document.createElement('button');b.className='card';b.textContent='🍃';b.dataset.e=e;b.onclick=()=>flip(b);g.appendChild(b)})}
+function flip(b){if(lock||b===first||b.classList.contains('ok'))return;b.textContent=b.dataset.e;b.classList.add('up');
+if(!first){first=b;return}
+moves++;$('m').textContent=moves;const a=first;first=null;
+if(a.dataset.e===b.dataset.e){a.className=b.className='card ok';pairs++;$('p').textContent=pairs;if(pairs===8)win()}
+else{lock=true;setTimeout(()=>{[a,b].forEach(z=>{z.textContent='🍃';z.classList.remove('up')});lock=false},750)}}
+function win(){let t='🎉 完成！共 '+moves+' 步';if(!best||moves<best){best=moves;try{localStorage.setItem(K,best)}catch(e){}$('b').textContent=best;t+='（新紀錄！）'}$('msg').textContent=t}
+$('go').onclick=newGame;newGame();
+</script></body></html>

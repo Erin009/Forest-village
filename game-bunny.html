@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>🐰 打兔子</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#bfe8ff,#d7f5c0);font-family:system-ui,"Noto Sans TC","PingFang TC",sans-serif;color:#2b3a2b;user-select:none}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(#16233a,#1d3324);color:#eef5e6}}
+header{width:100%;max-width:420px;box-sizing:border-box;padding:12px 16px 4px;display:flex;justify-content:space-between;align-items:center}
+a{color:inherit}h1{font-size:20px;margin:0}
+#bar{font-size:18px;display:flex;gap:16px;margin:6px 0}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:min(92vw,390px);margin-top:8px}
+.hole{aspect-ratio:1;border-radius:50%;background:radial-gradient(#5b3d24 55%,#7a5a3a 56%);position:relative;overflow:hidden;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;touch-action:manipulation}
+.hole span{font-size:min(15vw,60px);line-height:1;transform:translateY(110%);transition:transform .12s;margin-bottom:6%}
+.hole.up span{transform:translateY(0)}
+.hole.hit span{transform:translateY(0) scale(.8) rotate(-12deg)}
+button.go{font:inherit;font-size:18px;padding:10px 24px;border:0;border-radius:99px;background:#3f8f4f;color:#fff;cursor:pointer;margin:16px}
+#msg{min-height:26px;font-weight:bold}
+p{margin:2px;font-size:13px;opacity:.75;text-align:center;padding:0 12px}
+</style></head><body>
+<header><h1>🐰 打兔子</h1><a href="index.html">← 回村莊</a></header>
+<div id="bar"><span>⏱️ <b id="t">30</b></span><span>🥕 <b id="s">0</b></span><span>🏆 <b id="b">0</b></span></div>
+<div id="grid"></div><div id="msg"></div>
+<button class="go" id="go">開始遊戲</button>
+<p>快點擊探頭的 🐰 得 1 分，千萬別打到 🐝（扣 3 分）！</p>
+<script>
+const $=id=>document.getElementById(id),K='forest-bunny-best',g=$('grid');
+let run=false,sc=0,tl=30,best=0,tm,sp;
+try{best=+localStorage.getItem(K)||0}catch(e){}$('b').textContent=best;
+const holes=[...Array(9)].map(()=>{const h=document.createElement('div');h.className='hole';h.innerHTML='<span></span>';h.onpointerdown=()=>hit(h);g.appendChild(h);return h});
+function hit(h){if(!run||!h.dataset.e||h.classList.contains('hit'))return;sc+=h.dataset.e==='🐝'?-3:1;if(sc<0)sc=0;$('s').textContent=sc;h.classList.add('hit');setTimeout(()=>down(h),180)}
+function down(h){h.classList.remove('up','hit');delete h.dataset.e}
+function pop(){if(!run)return;const free=holes.filter(h=>!h.dataset.e);if(free.length){const h=free[Math.floor(Math.random()*free.length)],e=Math.random()<.2?'🐝':'🐰';h.dataset.e=e;h.firstChild.textContent=e;h.classList.add('up');
+setTimeout(()=>{if(h.dataset.e===e&&!h.classList.contains('hit'))down(h)},Math.max(450,1000-(30-tl)*18))}
+sp=setTimeout(pop,Math.max(280,700-(30-tl)*14))}
+function start(){run=true;sc=0;tl=30;$('s').textContent=0;$('t').textContent=30;$('msg').textContent='';$('go').style.display='none';holes.forEach(down);pop();
+tm=setInterval(()=>{$('t').textContent=--tl;if(tl<=0)end()},1000)}
+function end(){run=false;clearInterval(tm);clearTimeout(sp);holes.forEach(down);let m='時間到！得分 '+sc;if(sc>best){best=sc;try{localStorage.setItem(K,best)}catch(e){}$('b').textContent=best;m+='（新紀錄！）'}$('msg').textContent=m;$('go').textContent='再玩一次';$('go').style.display='inline-block'}
+$('go').onclick=start;
+</script></body></html>
